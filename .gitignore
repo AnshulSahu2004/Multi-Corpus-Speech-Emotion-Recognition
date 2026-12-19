@@ -1,0 +1,42 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Local data, trained models, and generated outputs
+/data/
+/models/
+/results/
+/output/
+/reports/
+/tmp/
+/paper-repository/
+/github-release/
+*.wav
+*.mp3
+*.npz
+*.npy
+*.pt
+*.pth
+*.joblib
+*.pkl
+
+# Local settings and editor files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

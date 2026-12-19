@@ -1,0 +1,147 @@
+# ==============================================================================
+# Central Experiment Configuration for Multi-Corpus Speech Emotion Recognition
+# Paper: Explainable Artificial Intelligence for Multi-Corpus Speech Emotion Recognition:
+#        Stability and Fidelity of SHAP, LIME and Grad-CAM Explanations
+# ==============================================================================
+
+project:
+  name: "Multi-Corpus-SER-XAI"
+  random_seed: 42
+  device: "auto" # Trainers select MPS, CUDA, then CPU when available
+
+taxonomy:
+  classes: ["neutral", "happy", "sad", "angry", "fear", "disgust"]
+  num_classes: 6
+
+datasets:
+  ravdess:
+    name: "RAVDESS"
+    language: "English"
+    raw_path: "data/raw/RAVDESS/Audio_Speech_Actors_01-24"
+    song_path: "data/raw/RAVDESS/Audio_Song_Actors_01-24"
+    exclude_emotions: ["calm", "surprise"]
+  emovo:
+    name: "EMOVO"
+    language: "Italian"
+    raw_path: "data/raw/EMOVO"
+    exclude_emotions: ["surprise"]
+  emodb:
+    name: "EMO_DB"
+    language: "German"
+    raw_path: "data/raw/EMO_DB"
+    exclude_emotions: ["boredom"]
+
+audio:
+  sample_rate: 16000
+  duration_seconds: 4.0
+  target_samples: 64000
+  trim_top_db: 30.0
+  preemphasis: 0.97
+  mono: true
+
+spectrogram:
+  n_mels: 64
+  frame_length: 400
+  hop_length: 160
+  n_fft: 512
+  fmin: 0.0
+  fmax: 8000.0
+  power: 2.0
+  ref: "max"
+
+acoustic_features:
+  n_mfcc: 40
+  n_mels: 64
+  frame_length: 400
+  hop_length: 160
+  n_fft: 512
+  roll_percent: 0.85
+  spectral_contrast_bands: 6
+  spectral_contrast_fmin: 200.0
+  statistics: ["mean", "std", "min", "max", "median", "iqr", "skew", "kurtosis"]
+  expected_dimension: 1676
+
+models:
+  extra_trees:
+    n_estimators: 800
+    max_features: "sqrt"
+    min_samples_leaf: 2
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: -1
+
+  cnn_bilstm:
+    conv_blocks:
+      - filters: 32
+        kernel_size: [3, 3]
+        pool_size: [2, 2]
+        dropout: 0.20
+      - filters: 64
+        kernel_size: [3, 3]
+        pool_size: [2, 2]
+        dropout: 0.25
+      - filters: 128
+        kernel_size: [3, 3]
+        pool_size: [2, 1]
+        dropout: 0.30
+    lstm:
+      hidden_dim: 128
+      bidirectional: true
+    classifier:
+      dense_dim: 128
+      dropout: 0.40
+    training:
+      batch_size: 32
+      learning_rate: 0.0003
+      epochs: 50
+      early_stopping_patience: 10
+      spec_augment:
+        time_mask_max: 12
+        freq_mask_max: 8
+        gaussian_noise_std: 0.015
+
+evaluation:
+  within_corpus:
+    n_splits: 5
+    random_seeds: [42, 123, 456]
+    validation_speaker_ratio: 0.20
+  cross_corpus:
+    val_ratio: 0.20
+    pairs:
+      - [RAVDESS, EMOVO]
+      - [RAVDESS, EMO_DB]
+      - [EMOVO, RAVDESS]
+      - [EMOVO, EMO_DB]
+      - [EMO_DB, RAVDESS]
+      - [EMO_DB, EMOVO]
+
+explainability:
+  shap:
+    tree_samples: 150
+  lime:
+    num_samples: 500
+    kernel_width: 0.75 # Multiplier for sqrt(feature_count), following LIME's default scaling
+    num_features: 20
+  gradcam:
+    target_layer: "conv_block3"
+
+stability:
+  sample_size_per_corpus: 25
+  perturbations:
+    gaussian_noise:
+      snr_db: [30, 20]
+    gain_change:
+      db: [-3, 3]
+    time_shift:
+      ms: [-50, 50]
+  top_k_values: [5, 10, 20]
+
+fidelity:
+  sample_size_per_corpus: 25
+  masking_budgets: [0.05, 0.10, 0.20, 0.30, 0.50]
+  random_baselines_count: 5
+
+statistics:
+  bootstrap_replicates: 2000
+  confidence_level: 0.95
+  resampling_unit: "speaker"

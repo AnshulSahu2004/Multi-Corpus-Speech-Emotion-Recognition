@@ -1,0 +1,16 @@
+# Versions observed in the Windows Python 3.10 environment used for this run.
+numpy==2.2.6
+pandas==2.3.3
+librosa==0.11.0
+soundfile==0.14.0
+scikit-learn==1.7.2
+torch==2.12.1
+shap==0.49.1
+lime==0.2.0.1
+matplotlib==3.10.8
+seaborn==0.13.2
+PyYAML==6.0.3
+joblib==1.5.3
+scipy==1.15.3
+tqdm==4.68.3
+pytest==9.1.1
